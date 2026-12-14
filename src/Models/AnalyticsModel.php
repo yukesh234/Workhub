@@ -139,7 +139,7 @@ public function getProjectProgress(int $org_id): array {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-    // ── Member-scoped analytics ───────────────────────────────────────
+    //  Member-scoped analytics 
 
     /** Full profile + summary for one member */
     public function getMemberProfile(int $user_id, int $org_id): array {
@@ -172,20 +172,21 @@ public function getProjectProgress(int $org_id): array {
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     }
 
-    /** Tasks completed per day for this member (last N days) */
-    public function getMemberCompletionTrend(int $user_id, int $days = 30): array {
-        $stmt = $this->db->prepare("
-            SELECT DATE(updated_at) AS day, COUNT(*) AS count
-            FROM task
-            WHERE assigned_to = $1
-              AND status = 'completed'
-              AND updated_at >= CURRENT_DATE - INTERVAL '1 day' * $2
-            GROUP BY DATE(updated_at)
-            ORDER BY day ASC
-        ");
-        $stmt->execute([$user_id, $days]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+   public function getMemberCompletionTrend(int $user_id, int $days = 30): array {
+    $since = date('Y-m-d', strtotime("-{$days} days"));
+
+    $stmt = $this->db->prepare("
+        SELECT DATE(updated_at) AS day, COUNT(*) AS count
+        FROM task
+        WHERE assigned_to = ?
+          AND status = 'completed'
+          AND updated_at >= ?
+        GROUP BY DATE(updated_at)
+        ORDER BY day ASC
+    ");
+    $stmt->execute([$user_id, $since]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
    public function getMemberTasks(int $user_id, int $org_id): array {
     $sql = <<<'SQL'
@@ -238,7 +239,7 @@ public function getMemberProjects(int $user_id): array {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-    // ── Manager project-scoped analytics ─────────────────────────────
+    // ── Manager project-scoped analytics 
 
     public function getProjectSummary(int $project_id): array {
         $stmt = $this->db->prepare("

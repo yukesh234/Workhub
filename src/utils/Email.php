@@ -36,7 +36,6 @@ class Email {
         </body>
         </html>
         ";
-
         return sendMail($email, $subject, $message);
     }
 }

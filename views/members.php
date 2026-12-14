@@ -461,6 +461,24 @@ $adminHandle  = explode('@', $adminEmail)[0];
                 </button>
             </div>
         </form>
+        <div style="margin-top:24px;border-top:1px solid var(--border);padding-top:24px">
+            <h3 style="font-family:'Playfair Display',serif;font-size:16px;margin-bottom:6px;color:var(--text-primary)">Reset Password</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px">
+                Generate a new temporary password for this member. They will be forced to change it on next login.
+            </p>
+            <button type="button" class="btn-ghost" id="reset-password-btn"
+                    style="border-color:#dc2626;color:#dc2626;width:100%;justify-content:center;display:flex;align-items:center;gap:6px"
+                    onmouseenter="this.style.background='#fef2f2'" onmouseleave="this.style.background=''"
+                    onclick="resetMemberPassword()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Generate New Password
+            </button>
+        </div>
+
+    </div><!-- /.modal -->
     </div>
 </div>
 <script> window.WH_BASE = '<?= $basePath ?>'; </script>

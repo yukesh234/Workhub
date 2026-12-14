@@ -332,7 +332,8 @@ function openEditTask(taskId) {
     document.getElementById('tf-due').value       = task.due_date ? task.due_date.split(' ')[0] : '';
     document.getElementById('tf-priority').value  = task.priority;
     document.getElementById('tf-status').value    = task.status;
-    document.getElementById('tf-due').min         = '';
+    document.getElementById('tf-due').min =
+    new Date().toISOString().split('T')[0];
 
     // Load members for this project, then set assigned value
     loadProjectMembers(task.project_id).then(() => {
@@ -429,14 +430,15 @@ function closeModalOutside(e, id) {
     if (e.target.id === id) closeModal(id);
 }
 
-function handleLogout() {
-    fetch(BASE + '/user/logout', { method: 'POST', credentials: 'same-origin' })
-        .finally(() => { location.href = BASE + '/user/login'; });
+async function handleLogout() {
+        if(await ConfirmDialog.show('Are you sure you want to log out?')) 
+        window.location.href = BASE + '/logout';
 }
 
-// ══════════════════════════════════════════════════════════════════════
+
+// 
 // ── Task side panel ───────────────────────────────────────────────────
-// ══════════════════════════════════════════════════════════════════════
+// 
 
 let currentTask = null;
 
@@ -577,7 +579,7 @@ async function postPanelComment() {
 }
 
 async function deletePanelComment(commentId) {
-    if (!confirm('Delete this comment?')) return;
+    if(!await ConfirmDialog.show('Delete this comment?')) return;
     try {
         const res  = await fetch(BASE + '/api/tasks/comments', {
             method: 'DELETE',
@@ -658,11 +660,11 @@ async function uploadPanelAttachment(input) {
         renderPanelAttachments(json.data);
         showToast('File uploaded!');
     } catch (err) { showToast(err.message, 'error'); }
-    finally { lbl.textContent = 'Attach file'; input.value = ''; }
+    finally { lbl.textContent = 'Attach file Max(5MB)'; input.value = ''; }
 }
 
 async function deletePanelAttachment(attachmentId) {
-    if (!confirm('Remove this attachment?')) return;
+    if(!await ConfirmDialog.show('Remove this attachment?')) return;
     try {
         const res  = await fetch(BASE + '/api/tasks/attachments', {
             method:'DELETE', headers:{'Content-Type':'application/json'},

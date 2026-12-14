@@ -18,7 +18,7 @@ class SettingController {
         $this->cloudinary   = new CloudinaryService();
     }
 
-    // ── Helper: get org_id for the logged-in admin ─────────────────
+    //  Helper: get org_id for the logged-in admin 
     private function getOrgId(): int {
         $admin_id = AuthMiddleware::adminId();
         $org_id   = (int) AuthMiddleware::organization($this->organization, $admin_id);
@@ -26,7 +26,7 @@ class SettingController {
         return $org_id;
     }
 
-    // ── POST /api/organization/update ─────────────────────────────────
+    //  POST /api/organization/update 
     // Body: multipart — name*, slogan
     public function updateOrgInfo(): void {
         header('Content-Type: application/json');
@@ -45,7 +45,7 @@ class SettingController {
         Response(200, true, 'Organization updated', ['name' => $name, 'slogan' => $slogan]);
     }
 
-    // ── POST /api/organization/logo ───────────────────────────────────
+    //  POST /api/organization/logo 
     // Body: multipart — logo (file)
     public function uploadOrgLogo(): void {
         header('Content-Type: application/json');
@@ -82,7 +82,7 @@ class SettingController {
         }
     }
 
-    // ── DELETE /api/organization/logo ─────────────────────────────────
+    //  DELETE /api/organization/logo 
     public function removeOrgLogo(): void {
         header('Content-Type: application/json');
         AuthMiddleware::checkAuth();
@@ -108,7 +108,7 @@ class SettingController {
         }
     }
 
-    // ── DELETE /api/organization ──────────────────────────────────────
+    //  DELETE /api/organization 
     public function deleteOrganization(): void {
         header('Content-Type: application/json');
         AuthMiddleware::checkAuth();

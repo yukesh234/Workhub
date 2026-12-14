@@ -370,7 +370,7 @@ function showToast(message, type = 'success') {
     setTimeout(() => toast.classList.remove('show'), 3500);
 }
 
-function handleLogout() {
-    fetch(BASE + '/user/logout', { method: 'POST', credentials: 'same-origin' })
-        .finally(() => { location.href = BASE + '/user/login'; });
+async function handleLogout() {
+        if(await ConfirmDialog.show('Are you sure you want to log out?')) 
+        window.location.href = BASE + '/logout';
 }

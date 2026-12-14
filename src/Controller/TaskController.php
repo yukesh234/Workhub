@@ -48,7 +48,7 @@ class TaskController {
         $result = $this->task_model->createTask($project_id, $assigned_to, $title, $description, $status, $priority, $due_date ?: null);
         if (!$result['success']) Response(500, false, "DB error: " . $result['message']);
 
-        // ── Log ──────────────────────────────────────────────────────
+        // Log 
         $org_id = $this->getOrgIdFromProject($project_id);
         ActivityLogger::log('created_task', 'task', $org_id, (int) $result['task_id'], $title);
 
@@ -80,7 +80,7 @@ class TaskController {
         $result = $this->task_model->updateTask($task_id, $assigned_to, $title, $description, $priority, $due_date ?: null);
         if (!$result['success']) Response(500, false, "DB error: " . $result['message']);
 
-        // ── Log ──────────────────────────────────────────────────────
+        // Log 
         $org_id = $this->getOrgIdFromProject($project_id);
         ActivityLogger::log('updated_task', 'task', $org_id, $task_id, $title);
 

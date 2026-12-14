@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-workhub}
+      POSTGRES_USER: ${DB_USER:-workhub}
+      POSTGRES_PASSWORD: ${DB_PASS:?set DB_PASS in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-workhub} -d ${DB_NAME:-workhub}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-workhub}
+      DB_USER: ${DB_USER:-workhub}
+      DB_PASS: ${DB_PASS}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASS: ${MAIL_PASS}
+      JAAS_APP_ID: ${JAAS_APP_ID:-}
+      JAAS_API_KEY_ID: ${JAAS_API_KEY_ID:-}
+      JAAS_PRIVATE_KEY: ${JAAS_PRIVATE_KEY:-}
+
+volumes:
+  pgdata:

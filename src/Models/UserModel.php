@@ -234,6 +234,24 @@ class UserModel
         }
     }
 
+    //for reset from admin side
+    public function updateMemberPassword(string $newPassword, int $user_id): array
+    {
+        try {
+            $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
+            $stmt = $this->db->prepare("
+                UPDATE \"user\"
+                SET password         = :password,
+                    password_changed = 0
+                WHERE user_id = :user_id
+            ");
+            $stmt->execute([':password' => $hashedPassword, ':user_id' => $user_id]);
+            return ['success' => true, 'message' => 'Password updated successfully'];
+        } catch (PDOException $e) {
+            return ['success' => false, 'message' => 'Database error: ' . $e->getMessage()];
+        }
+    }
+
     //  Queries 
     public function getUserById(int $user_id): array|false
     {

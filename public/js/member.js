@@ -207,15 +207,15 @@ function resetPhotoPreview() {
     document.getElementById('role-manager-opt').classList.remove('selected');
 }
 
-// ── Show credential modal 
-function showCredentials(data) {
-    document.getElementById('cred-member-name').textContent = data.name  || 'the member';
-    document.getElementById('cred-email').textContent       = data.email || '';
-    document.getElementById('cred-password').textContent    = data.generated_password || '';
-    openModal('modal-credentials');
-}
+//  Show credential modal 
+// function showCredentials(data) {
+//     document.getElementById('cred-member-name').textContent = data.name  || 'the member';
+//     document.getElementById('cred-email').textContent       = data.email || '';
+//     document.getElementById('cred-password').textContent    = data.generated_password || '';
+//     openModal('modal-credentials');
+// }
 
-// ── Copy helper 
+//  Copy helper 
 function copyCredField(elementId, btn) {
     const text = document.getElementById(elementId)?.textContent || '';
     navigator.clipboard.writeText(text).then(() => {
@@ -228,7 +228,7 @@ function copyCredField(elementId, btn) {
     });
 }
 
-// ── Remove member 
+//  Remove member 
 async function removeMember(userId, name) {
     if(!await ConfirmDialog.show(`Are you sure you want to remove ${name}? This cannot be undone.`)) return;
     try {
@@ -260,7 +260,7 @@ async function removeMember(userId, name) {
     }
 }
 
-// ── Open edit modal 
+//  Open edit modal 
 function openEditMemberModal(userId) {
     const m = allMembers.find(m => m.user_id === userId);
     if (!m) return;
@@ -296,7 +296,7 @@ function openEditMemberModal(userId) {
     openModal('modal-edit-member');
 }
 
-// ── Photo preview (edit modal) ────────────────────────────────────────
+//  Photo preview (edit modal) 
 function previewEditMemberPhoto(input) {
     const file = input.files[0];
     if (!file) return;
@@ -311,14 +311,14 @@ function previewEditMemberPhoto(input) {
     reader.readAsDataURL(file);
 }
 
-// ── Role highlight (edit modal) ───────────────────────────────────────
+//  Role highlight (edit modal) 
 function selectEditRole(radio) {
     document.getElementById('edit-role-member-opt').classList.remove('selected');
     document.getElementById('edit-role-manager-opt').classList.remove('selected');
     document.getElementById(`edit-role-${radio.value}-opt`).classList.add('selected');
 }
 
-// ── Edit member form submit ───────────────────────────────────────────
+//  Edit member form submit 
 document.getElementById('edit-member-form')?.addEventListener('submit', async function (e) {
     e.preventDefault();
 
@@ -365,8 +365,55 @@ document.getElementById('edit-member-form')?.addEventListener('submit', async fu
     }
 });
 
-// ── Small helper (avoids repeating the two-liner) 
+//  Small helper (avoids repeating the two-liner) 
 function showInlineError(el, msg) {
     el.textContent   = msg;
     el.style.display = 'block';
+}
+// ── Reset member password 
+async function resetMemberPassword() {
+    const userId = document.getElementById('edit-user-id').value;
+    const name   = document.getElementById('edit-m-name').value || 'this member';
+
+    if(!await ConfirmDialog.show(`Generate a new password for ${name}? This will invalidate their current password.`)) return;
+
+    const btn = document.getElementById('reset-password-btn');
+    btn.disabled    = true;
+    btn.textContent = 'Generating…';
+
+    try {
+        const res  = await fetch(BASE + '/api/members/reset-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ user_id: parseInt(userId) }),
+        });
+        const json = await res.json();
+        if (!json.success) throw new Error(json.message);
+
+        // Close edit modal, show credentials modal with new password
+        closeModal('modal-edit-member');
+        showCredentials(json.data);
+
+    } catch (err) {
+        showToast(err.message, 'error');
+    } finally {
+        btn.disabled    = false;
+        btn.textContent = 'Generate New Password';
+    }
+}
+
+// Show credentials modal (used by both create and reset) 
+function showCredentials(data) {
+    document.getElementById('cred-member-name').textContent = data.name  || 'the member';
+    document.getElementById('cred-email').textContent       = data.email || '—';
+    document.getElementById('cred-password').textContent    = data.generated_password || '—';
+
+    // Reset copy buttons in case they were previously clicked
+    document.querySelectorAll('.btn-copy').forEach(btn => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+    });
+
+    openModal('modal-credentials');
 }

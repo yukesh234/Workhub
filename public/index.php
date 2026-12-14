@@ -218,6 +218,15 @@ switch ($requestUri) {
             default: http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']);
         }
         break;
+    case '/api/members/reset-password':
+        AuthMiddleware::checkAuth();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $adminController->resetMemberPassword();
+        } else {
+            http_response_code(405);
+            echo json_encode(['success'=>false,'message'=>'Method not allowed']);
+        }
+        break;
 
     //  Admin Task API
     case '/api/tasks':

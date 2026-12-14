@@ -260,7 +260,7 @@ async function setStatusFromPanel(status) {
     } catch (err) { showToast(err.message, 'error'); }
 }
 
-// ── Task panel ────────────────────────────────────────────────────────
+// ── Task panel 
 function openTaskPanel(taskId) {
     const task = allTasks.find(t => t.task_id === taskId);
     if (!task) return;
@@ -315,7 +315,7 @@ function closeTaskPanel(e) {
     currentTask = null;
 }
 
-// ── Comments 
+//  Comments 
 async function loadPanelComments(taskId, projectId) {
     const wrap = document.getElementById('udp-comments-list');
     wrap.innerHTML = `<div style="padding:8px 0;color:var(--text-muted);font-size:13px">Loading…</div>`;
@@ -376,7 +376,7 @@ async function postPanelComment() {
 }
 
 async function deletePanelComment(commentId) {
-    if (!confirm('Delete this comment?')) return;
+    if(!await ConfirmDialog.show('Delete this comment?')) return;
     try {
         const res  = await fetch(BASE + '/api/tasks/comments', {
             method:'DELETE', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
@@ -449,11 +449,11 @@ async function uploadPanelAttachment(input) {
         renderPanelAttachments(json.data);
         showToast('File uploaded!');
     } catch (err) { showToast(err.message, 'error'); }
-    finally { lbl.textContent = 'Attach file'; input.value = ''; }
+    finally { lbl.textContent = 'Attach file (Max 5MB)'; input.value = ''; }
 }
 
 async function deletePanelAttachment(attachmentId) {
-    if (!confirm('Remove this attachment?')) return;
+    if(!await ConfirmDialog.show('Remove this attachment? This cannot be undone.')) return;
     try {
         const res  = await fetch(BASE + '/api/tasks/attachments', {
             method:'DELETE', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
@@ -467,7 +467,7 @@ async function deletePanelAttachment(attachmentId) {
     } catch (err) { showToast(err.message, 'error'); }
 }
 
-// ── Manager: create task ──────────────────────────────────────────────
+// ── Manager: create task 
 function openCreateTaskModal() {
     document.getElementById('task-modal-title').textContent = 'New Task';
     document.getElementById('task-modal-sub').textContent   = 'Add a task to this project.';
@@ -492,7 +492,8 @@ function openEditTaskModal(taskId) {
     document.getElementById('tf-assigned').value  = task.assigned_to || '';
     document.getElementById('tf-due').value       = task.due_date ? task.due_date.split(' ')[0] : '';
     document.getElementById('tf-priority').value  = task.priority;
-    document.getElementById('tf-due').min         = '';
+    document.getElementById('tf-due').min =
+    new Date().toISOString().split('T')[0];
 
     document.getElementById('task-panel-backdrop').classList.remove('open');
     currentTask = null;
@@ -588,10 +589,11 @@ function showToast(message, type='success') {
 function openModal(id)   { document.getElementById(id)?.classList.add('open'); }
 function closeModal(id)  { document.getElementById(id)?.classList.remove('open'); }
 function closeModalOutside(e, id) { if (e.target.id === id) closeModal(id); }
-function handleLogout() {
-    fetch(BASE + '/user/logout', { method:'POST', credentials:'same-origin' })
-        .finally(() => { location.href = BASE + '/user/login'; });
+async function handleLogout() {
+        if(await ConfirmDialog.show('Are you sure you want to log out?')) 
+        window.location.href = BASE + '/logout';
 }
+
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
         document.getElementById('task-panel-backdrop')?.classList.remove('open');

@@ -30,7 +30,7 @@ class ProjectController {
 
         $result = $this->project->createProject($organization_id, $name, $description, $admin_id, 'active');
 
-        // ── Log
+        // Log
         ActivityLogger::log('created_project', 'project',
             (int) $organization_id,
             (int) $result['project_id'], $name);
@@ -56,7 +56,7 @@ class ProjectController {
 
         $result = $this->project->deleteProject((int) $data['project_id']);
 
-        // ── Log ──────────────────────────────────────────────────────
+        // Log 
         ActivityLogger::log('deleted_project', 'project',
             (int) $organization_id,
             (int) $data['project_id'], $project['name']);
@@ -90,7 +90,7 @@ class ProjectController {
 
         $result = $this->project->updateProject((int) $data['project_id'], $name, $description, $status);
 
-        // ── Log ──────────────────────────────────────────────────────
+        // Log
         ActivityLogger::log('updated_project', 'project',
             (int) $organization_id,
             (int) $data['project_id'], $name);

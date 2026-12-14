@@ -586,7 +586,7 @@ $isManager   = $userRole === 'manager';
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66L9.41 17.41a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
                     </svg>
-                    <span id="udp-upload-label">Attach file</span>
+                    <span id="udp-upload-label">Attach file (Max 5MB)</span>
                 </label>
             </div>
             <!-- Comments -->
@@ -698,6 +698,7 @@ $isManager   = $userRole === 'manager';
 </script>
 <script src="<?= $basePath ?>/js/meeting.js"></script>
 <script src="<?= $basePath ?>/js/notif-poll.js"></script>
+<script src="<?= $basePath ?>/js/confirm-dialog.js"></script>
 <script src="<?= $basePath ?>/js/user-project-details.js"></script>
 </body>
 </html>

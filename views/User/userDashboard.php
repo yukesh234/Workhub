@@ -789,6 +789,7 @@ $isManager = $userRole === 'manager';
     const IS_MANAGER  = window.WH_ROLE === 'manager';
 </script>
 <script src="<?= $basePath ?>/js/notif-poll.js"></script>
+<script src="<?= $basePath ?>/js/confirm-dialog.js"></script>
 <script src="<?= $basePath ?>/js/user-dashboard.js"></script>
 </body>
 </html>

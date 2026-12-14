@@ -22,7 +22,7 @@ class MemberController
         return rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
     }
 
-    // ── Show login form ───────────────────────────────────────────────
+    // ── Show login form 
     public function showLoginForm(): void
     {
         // Already logged in → redirect based on password status
@@ -37,7 +37,7 @@ class MemberController
         require_once __DIR__ . '/../../views/Member-auth/login.php';
     }
 
-    // ── Process login ─────────────────────────────────────────────────
+    // ── Process login 
     public function processLogin(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
@@ -68,7 +68,7 @@ class MemberController
         require_once __DIR__ . '/../../views/Member-auth/login.php';
     }
 
-    // ── Show change password form ─────────────────────────────────────
+    // ── Show change password form 
     public function showChangePasswordForm(): void
     {
         UserAuthMiddleware::checkAuth();
@@ -80,7 +80,7 @@ class MemberController
         require_once __DIR__ . '/../../views/Member-auth/changepassword.php';
     }
 
-    // ── Process password change  POST JSON ────────────────────────────
+    // ── Process password change  POST JSON 
     // Body: { password, confirm }
     public function changePassword(): void
     {
@@ -116,7 +116,7 @@ class MemberController
         Response(200, true, "Password changed successfully");
     }
 
-    // ── Logout ────────────────────────────────────────────────────────
+    //  Logout 
     public function logout(): void
     {
         session_unset();

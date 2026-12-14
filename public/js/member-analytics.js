@@ -260,7 +260,7 @@ function renderTasks(tasks) {
     }).join('');
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────
+// ── Helpers 
 function last30Days() {
     const days = [];
     for (let i = 29; i >= 0; i--) {

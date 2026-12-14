@@ -11,7 +11,7 @@ require_once __DIR__ . '/../utils/helpers.php';
 require_once __DIR__ . '/../Models/OrganizationModel.php';
 require_once __DIR__ . '/../Models/UserModel.php';
 require_once __DIR__ . '/../Service/CloudinaryService.php';
-require_once __DIR__ . '/../utils/ActivityLogger.php'; // ← added
+require_once __DIR__ . '/../utils/ActivityLogger.php'; 
 
 class AdminController {
     private CloudinaryService $cloudinary;
@@ -231,7 +231,7 @@ class AdminController {
                 Response(500, false, $result['message']);
             }
 
-            // ── Log ──────────────────────────────────────────────────
+            // Log
             ActivityLogger::log('created_organization', 'organization',
                 (int) $result['organization_id'],
                 (int) $result['organization_id'], $name);
@@ -291,7 +291,7 @@ class AdminController {
                 Response(400, false, $result['message']);
             }
 
-            //  Log 
+            // Log
             ActivityLogger::log('created_member', 'member',
                 (int) $organization_id,
                 (int) $result['user_id'], $name);
@@ -319,7 +319,7 @@ class AdminController {
         $admin_id        = AuthMiddleware::adminId();
         $organization_id = (int) AuthMiddleware::organization($this->organization, $admin_id);
 
-        // ── Parse multipart/form-data from PUT body 
+        // ─Parse multipart/form-data from PUT body 
         // PHP only populates $_POST/$_FILES for POST, so we manually
         // pipe the raw stream into a temp file and re-parse it.
         $fields = [];
@@ -475,6 +475,31 @@ class AdminController {
             Response(500, false, $e->getMessage());
         }
     }
+
+    public function resetMemberPassword(){
+        if(!AuthMiddleware::isLoggedIn()) Response(401, false, "Unauthorized");
+        header('Content-Type: application/json');
+        $admin_id        = AuthMiddleware::adminId();
+        $organization_id = (int) AuthMiddleware::organization($this->organization, $admin_id);
+        $data = json_decode(file_get_contents('php://input'), true);
+        if (!isset($data['user_id'])) Response(400, false, "userId is required");
+        $user = $this->user->getUserById($data['user_id']);
+        if (!$user) Response(404, false, "User not found");
+        $newPassword = $this->generatePassword(10);
+        $user_id = (int) $data['user_id'];
+
+         //  Log 
+         ActivityLogger::log('reset_member_password', 'member',
+         $organization_id,
+         $user_id, $user['name'] ?? 'Unknown');
+        $result = $this->user->updateMemberPassword($newPassword, $user_id);
+        if (!$result['success']) Response(400, false, $result['message']);
+        Response(200, true, "Password reset successfully", [
+            'email' => $user['email'],
+            'generated_password' => $newPassword
+        ]);
+    }   
+    
 
     
 

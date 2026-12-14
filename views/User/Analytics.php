@@ -461,6 +461,7 @@ $isManager   = true;
     const IS_MANAGER  = true;
 </script>
 <script src="<?= $basePath ?>/js/notif-poll.js"></script>
+<script src="<?= $basePath ?>/js/confirm-dialog.js"></script>
 <script src="<?= $basePath ?>/js/user-analytics.js"></script>
 </body>
 </html>

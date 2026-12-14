@@ -465,7 +465,7 @@ document.getElementById('tdp-comment-input')?.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); postComment(); }
 });
 
-// ── Attachments 
+// ── Attachments ───────────────────────────────────────────────────────
 async function loadAttachments(taskId) {
     const wrap = document.getElementById('tdp-attachments-list');
     wrap.innerHTML = `<div style="padding:8px 0;color:var(--text-muted);font-size:13px">Loading…</div>`;
@@ -518,6 +518,15 @@ function renderAttachments(attachments) {
 async function uploadAttachment(input) {
     if (!input.files.length || !currentTask) return;
     const file     = input.files[0];
+
+    // ── 5 MB frontend guard ───────────────────────────────────────────
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('File exceeds the 5 MB limit. Please choose a smaller file.', 'error');
+        input.value = '';
+        return;
+    }
+    // ─────────────────────────────────────────────────────────────────
+
     const formData = new FormData();
     formData.append('file',       file);
     formData.append('task_id',    currentTask.task_id);
@@ -541,8 +550,17 @@ async function uploadAttachment(input) {
     } catch (err) { showToast(err.message, 'error'); }
     finally {
         btn.classList.remove('loading');
-        lbl.textContent = 'Attach file';
+        lbl.textContent = 'Attach file (Max 5MB)';
         input.value = '';
+        // Keep the Max 5 MB badge visible after reset
+        let badge = btn.querySelector('.upload-size-badge');
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'upload-size-badge';
+            badge.style.cssText = 'margin-left:auto;font-size:10px;font-weight:600;color:var(--text-muted);opacity:.7;letter-spacing:.3px';
+            badge.textContent = 'Max 5 MB';
+            btn.appendChild(badge);
+        }
     }
 }
 
@@ -563,7 +581,7 @@ async function deleteAttachment(attachmentId) {
     } catch (err) { showToast(err.message, 'error'); }
 }
 
-// ── Create task ───────────────────────────────────────────────────────
+// ── Create task 
 function openCreateTaskModal() {
     document.getElementById('task-modal-title').textContent = 'New Task';
     document.getElementById('task-modal-sub').textContent   = 'Add a task to this project.';
@@ -575,7 +593,7 @@ function openCreateTaskModal() {
     openModal('modal-task');
 }
 
-// ── Edit task ─────────────────────────────────────────────────────────
+// ── Edit task 
 function openEditTaskModal(taskId) {
     const task = allTasks.find(t => t.task_id === taskId);
     if (!task) return;
@@ -590,7 +608,8 @@ function openEditTaskModal(taskId) {
     document.getElementById('tf-assigned').value = task.assigned_to || '';
     document.getElementById('tf-due').value      = task.due_date ? task.due_date.split(' ')[0] : '';
     document.getElementById('tf-priority').value = task.priority;
-    document.getElementById('tf-due').min        = '';
+    document.getElementById('tf-due').min =
+    new Date().toISOString().split('T')[0];
 
     // Close panel first, then open modal after the transition finishes
     document.getElementById('task-detail-backdrop').classList.remove('open');
@@ -642,7 +661,7 @@ document.getElementById('task-form')?.addEventListener('submit', async function(
     } finally { btn.classList.remove('loading'); }
 });
 
-// ── Delete task ───────────────────────────────────────────────────────
+//  Delete task 
 async function confirmDeleteTask(taskId) {
     if (!confirm('Delete this task? This cannot be undone.')) return;
     await doDeleteTask(taskId);
@@ -776,7 +795,7 @@ function renderProjectFiles(files) {
         </div>`).join('');
 }
 
-// ── Image lightbox 
+// ── Image lightbox ────────────────────────────────────────────────────
 function openFileLightbox(url, name) {
     const existing = document.getElementById('file-lightbox');
     if (existing) existing.remove();
@@ -806,7 +825,7 @@ function openFileLightbox(url, name) {
     });
 }
 
-// remove members from project
+// Remove member from project 
 async function removeMemberFromProject(userId, name) {
     if (!confirm(`Remove "${name}" from this project? Their tasks will be unassigned.`)) return;
     try {

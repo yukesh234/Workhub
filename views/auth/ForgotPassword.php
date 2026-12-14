@@ -17,21 +17,34 @@ $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
         .step.active  { display: block; }
 
         /* OTP row */
-        .otp-row {
-            display: flex; gap: 8px; justify-content: center;
-            margin: 14px 0 6px;
-        }
+        /* OTP row */
+       .otp-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    max-width: 300px;
+    margin: 14px auto 6px;
+    padding: 0 4px;
+    box-sizing: border-box;
+}
         .otp-box {
-            width: 46px; height: 54px;
+            flex: 1;
+            min-width: 0;
+            max-width: 44px;
+            height: 50px;
             background: rgba(255,255,255,.04);
             border: 1px solid rgba(255,255,255,.1);
             border-radius: 9px;
             font-family: 'Playfair Display', serif;
-            font-size: 22px; font-weight: 700;
-            text-align: center; color: #e8e8e8;
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            color: #e8e8e8;
             outline: none;
             transition: border-color .2s, background .2s, box-shadow .2s;
             appearance: none;
+            box-sizing: border-box;
         }
         .otp-box:focus {
             border-color: rgba(125,249,255,.4);
@@ -100,11 +113,23 @@ $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
             display: flex; align-items: center; justify-content: center;
             text-decoration: none;
         }
+        .wrap {
+            background: rgba(18,18,18,.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(125,249,255,.1);
+            border-radius: 18px;
+            padding: 28px 36px 32px;   /* tighter top, balanced bottom */
+            width:70% !important;
+            box-shadow:
+                0 8px 32px rgba(0,0,0,.5),
+                0 0 0 1px rgba(125,249,255,.04);
+            animation: slideUp .4s cubic-bezier(.4,0,.2,1) both;
+        }
     </style>
 </head>
 <body>
 <main>
-    <div class="wrapper">
+    <div class="wrap">
 
         <!-- Back -->
         <a href="<?= $basePath ?>/login" class="back-link">
@@ -359,7 +384,7 @@ $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
         setTimeout(() => { btn.disabled = false; btn.textContent = 'Resend code'; }, 30000);
     }
 
-    // ── Step 3: Reset password ────────────────────────────────────────
+    // Step 3: Reset password 
     async function resetPassword() {
         const btn     = document.getElementById('btn-reset-pw');
         const newPw   = document.getElementById('input-new-pw').value;
